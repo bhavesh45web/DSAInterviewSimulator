@@ -1,4 +1,3 @@
-
 import { createContext, useState } from "react";
 
 //@ts-ignore
@@ -9,6 +8,7 @@ export interface ProblemResponse {
     Problem_statement: string;
     Return_type: string;
     Constraints: string;
+    Function : string;
     Examples: string[];
 }
 
@@ -32,15 +32,17 @@ export function StateProvider({ children }) {
         Problem_statement : "",
         Return_type : "",
         Constraints : "",
+        Function : "",
         Examples : []
     });
 
     const [topics, settopics] = useState([]);
 
     const [diff_level, setdiff_level] = useState<string>("Very easy");
+    const [language, setlanguage] = useState<string>("cpp");
 
     return (
-        <StateContext.Provider value={{ authdata, setauthdata, diff_level, setdiff_level, response, setresponse, topics, settopics}}>
+        <StateContext.Provider value={{ authdata, setauthdata, diff_level, setdiff_level, response, setresponse, topics, settopics, language, setlanguage}}>
             {children}
         </StateContext.Provider>
     );

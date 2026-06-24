@@ -16,8 +16,7 @@ createTestRouter.post("", async (req, res) => {
             { role: "user", content: user_prompt }
         ],
     });
-    const reply = response.choices[0]?.message?.content ?? "No response";
-    console.log(reply);
-    return res.status(200).json({ succeed: true, evaluation: reply });
+    const test = response.choices[0]?.message?.content ?? "No response";
+    return res.status(200).json({ succeed: true, test: test });
 });
 //# sourceMappingURL=generatetest.js.map

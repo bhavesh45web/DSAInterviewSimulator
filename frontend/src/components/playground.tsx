@@ -1,70 +1,56 @@
-import { useEffect, useRef, useState } from "react";
-import { EditorView, basicSetup } from "codemirror";
-import { javascript } from "@codemirror/lang-javascript";
-import { oneDark } from "@codemirror/theme-one-dark";
+import { useState, useRef, useContext } from 'react';
+import Editor, { OnMount } from '@monaco-editor/react';
+import type { editor as MonacoEditor } from 'monaco-editor';
+import { StateContext } from '../states';
 
 export function CodeEditor() {
-  const [code, setCode] = useState("// Type your code here...");
-  const [evaluation, setevaluation] = useState("");
-  const editorRef = useRef(null);
-  const viewRef = useRef(null);
+  const [code, setCode] = useState('');
+  const editorRef = useRef<MonacoEditor.IStandaloneCodeEditor | null>(null);
 
-  useEffect(() => {
-    
-  const view = new EditorView({
-    doc: code,
-    extensions: [
-      basicSetup,
-      javascript(),
-      oneDark,
-      EditorView.updateListener.of((update) => {
-        if (update.docChanged) {
-          const newValue = update.state.doc.toString();
-          // Use functional update to avoid dependency on 'code'
-          setCode(newValue);
-        }
-      }),
-    ],
-    // @ts-ignore
-      parent: editorRef.current,
-  });
+  const context = useContext(StateContext);
+  if (!context) throw new Error("CodeEditor must be used within a StateProvider");
   // @ts-ignore
-    viewRef.current = view;
-
-    return () => {
-      view.destroy();
-      viewRef.current = null;
-    };
-  }, []);
-
-
-  const Problem_statement = "Write a code to print square any number less than 10";
+  const { response, setresponse, language } = context;
 
   async function submitCode() {
+    const res = await fetch("http://localhost:3000/user/submitcode", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code, language, problem: response }),
+    });
 
-  let res = await fetch("http://localhost:3000/user/submitcode", {
-    method : "POST",
-    headers : {"Content-Type" : "application/json"},
-    body : JSON.stringify({code : code, language : "python", problem : Problem_statement})
-  });
-
-  let data = await res.json();
-
-  if(data.succeed == true) setevaluation(data.evaluation);
-  
+    const data = await res.json();
+    if (data.succeed) setresponse(data.evaluation);
   }
 
-  return <>
-  <div className='absolute top-50 right-25'>
-  <div ref={editorRef} className="h-100 w-100 border-1" />
-  <button onClick={submitCode} className='h-8 w-25 border-1 my-5 mx-15'>Submit</button>
+  const handleEditorMount: OnMount = (editor, monaco) => {
+    editorRef.current = editor;
 
-  <div className="h-25 w-80 border-1">{evaluation}</div>
+    editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => {
+      submitCode();
+    });
+  };
 
-  
-  </div>
-  </>
+  function handleChange(value: string | undefined) {
+    setCode(value ?? '');
+  }
+
+  return (
+    <Editor
+      height="100%"
+      language="cpp"
+      theme="vs-dark"
+      value={code}
+      onChange={handleChange}
+      onMount={handleEditorMount}
+      options={{
+        fontSize: 14,
+        minimap: { enabled: false },
+        scrollBeyondLastLine: false,
+        automaticLayout: true,
+        tabSize: 4,
+        wordWrap: 'on',
+      }}
+    />
+  );
 }
-
-
-

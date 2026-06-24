@@ -10,6 +10,8 @@ export function Basic_search() {
   const { topics, diff_level } = useContext(StateContext);
   // @ts-ignore
   const { response, setresponse } = useContext(StateContext);
+  // @ts-ignore
+  const { language } = useContext(StateContext);
 
   async function sendRequest() {
 
@@ -18,21 +20,19 @@ export function Basic_search() {
       headers : {
         "Content-Type" : "application/json"
       },
-      body : JSON.stringify({topics : topics, diff_level : diff_level})
+      body : JSON.stringify({topics : topics, diff_level : diff_level, language : language})
 
       });
 
     let res_data = await res.json();
 
-    let ques_data = JSON.parse(res_data.data);
-
-
     if(res_data.succeed === true) {
       setresponse((prev: any) => ({
         ...prev, 
-        Problem_statement : ques_data.Problem_statement,
-        Return_type : ques_data.Return_type,
-        Constraints : ques_data.Constraints,
+        Problem_statement : res_data.Problem_statement,
+        Return_type : res_data.Return_type,
+        Constraints : res_data.Constraints,
+        Function : res_data.Function,
         // Examples : res_data.data.Examples
       }));
     }
@@ -40,6 +40,7 @@ export function Basic_search() {
 
   return <div>
     <TopicSelector/>
+    <Select_language/>
 
     <Select_difficulty/>
 
@@ -68,6 +69,27 @@ function Select_difficulty() {
         <option value="Easy">Easy</option>
         <option value="Medium">Medium</option>
         <option value="Hard">Hard</option>
+      </select>
+    </label>
+  );
+}
+
+function Select_language() {
+  // @ts-ignore
+  const { language, setlanguage } = useContext(StateContext);
+
+  const handleChange = (e : any) => {
+    setlanguage(e.target.value);
+  };
+
+  return (
+    <label>Difficulty :
+      <select value={language} onChange={handleChange} className="h-10 w-40 border-1 px-2 mx-7 my-7">
+
+        <option value="cpp">cpp</option>
+        <option value="java">java</option>
+        <option value="python">python</option>
+        <option value="javascript">javascript</option>
       </select>
     </label>
   );

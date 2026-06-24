@@ -12,7 +12,7 @@ requestRouter.post("/sendAPIrequest", async (req, res) => {
         if (!topics || topics.length == 0) {
             return res.status(400).json({ error: "Query text is required" });
         }
-        const systemPrompt = "Your role is to generate 1 DSA problem combining given topics and it should be a object containing only key value pairs of Problem_statement,Return_type, Constraints, 2 Examples and nothing else";
+        const systemPrompt = "Your role is to generate 1 DSA problem combining given topics and it should be a object containing only key value pairs of Problem_statement,Return_type, Constraints, 2 Examples and a function which will be returned after submitting the solution only";
         const userprompt = `Topics are : ${topics.join(", ")} and difficulty level is ${diff_level}`;
         const response = await client.chat.completions.create({
             model: "llama-3.3-70b-versatile",
